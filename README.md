@@ -7,20 +7,24 @@ Feedstock license: [BSD-3-Clause](https://github.com/conda-forge/robotframework-
 About robotframework-datadriver
 -------------------------------
 
-Home: https://github.com/Snooz82/robotframework-datadriver
+Home: https://pypi.org/project/robotframework-datadriver
 
 Package license: Apache-2.0
 
 Summary: A library for Data-Driven Testing.
 
+Development: https://github.com/Snooz82/robotframework-datadriver
+
 About robotframework-datadriver-with-xls
 ----------------------------------------
 
-Home: https://github.com/Snooz82/robotframework-datadriver
+Home: https://pypi.org/project/robotframework-datadriver
 
 Package license: Apache-2.0
 
 Summary: A library for Data-Driven Testing. (with Excel support)
+
+Development: https://github.com/Snooz82/robotframework-datadriver
 
 Current build status
 ====================
