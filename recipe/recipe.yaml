@@ -1,8 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 schema_version: 1
 
 context:
   version: "1.12.0"
-  PYTHON: PYTHON | default("$PYTHON")
+  python_check_max: "3.15"
 
 recipe:
   name: robotframework-datadriver
@@ -15,30 +16,47 @@ source:
 build:
   number: 0
   noarch: python
-  script:
-    - ${{ PYTHON }} -m pip install . -vv --no-deps --ignore-installed --no-build-isolation --disable-pip-version-check
-
-requirements:
-  host:
-    - pip
-    - python ${{ python_min }}
-    - setuptools
-  run:
-    - docutils
-    - pygments
-    - python >=${{ python_min }}
-    - robotframework >=4.0.2,<8
 
 outputs:
   - package:
       name: robotframework-datadriver
+    build:
+      script:
+        - ${{ PYTHON }} -m pip install . -vv --no-deps --ignore-installed --no-build-isolation --disable-pip-version-check --check-build-dependencies
+    requirements:
+      host:
+        - flit-core >=3.12,<5
+        - pip
+        - python ${{ python_min }}.*
+      run:
+        - docutils
+        - pygments
+        - python >=${{ python_min }}
+        - robotframework >=7.1.1,<8
+    tests:
+      - package_contents:
+          strict: true
+          site_packages:
+            - DataDriver/**
+            - robotframework_datadriver-${{ version }}.dist-info/**
+      - python:
+          imports:
+            - DataDriver
+            - DataDriver.csv_reader
+            - DataDriver.json_reader
+            - DataDriver.pict_reader
+          pip_check: true
+          python_version:
+            - ${{ python_min }}.*
+            - ${{ python_check_max }}.*
+
   - package:
       name: robotframework-datadriver-with-xls
     build:
       noarch: generic
     requirements:
       run:
-        - ${{ pin_subpackage('robotframework-datadriver', upper_bound='x.x.x') }}
+        - ${{ pin_subpackage("robotframework-datadriver", exact=True) }}
         - openpyxl
         - pandas
         - xlrd >=1.2.0
@@ -48,24 +66,11 @@ outputs:
             - DataDriver.xls_reader
             - DataDriver.xlsx_reader
           pip_check: true
-          python_version: ${{ python_min }}
+          python_version:
+            - ${{ python_min }}.*
+            - ${{ python_check_max }}.*
     about:
       summary: A library for Data-Driven Testing. (with Excel support)
-      license: Apache-2.0
-      license_file:
-        - COPYRIGHT.txt
-        - LICENSE
-      homepage: https://github.com/Snooz82/robotframework-datadriver
-
-tests:
-  - python:
-      imports:
-        - DataDriver
-        - DataDriver.csv_reader
-        - DataDriver.json_reader
-        - DataDriver.pict_reader
-      pip_check: true
-      python_version: ${{ python_min }}
 
 about:
   summary: A library for Data-Driven Testing.
@@ -73,10 +78,10 @@ about:
   license_file:
     - COPYRIGHT.txt
     - LICENSE
-  homepage: https://github.com/Snooz82/robotframework-datadriver
+  homepage: https://pypi.org/project/robotframework-datadriver
+  repository: https://github.com/Snooz82/robotframework-datadriver
 
 extra:
   feedstock-name: robotframework-datadriver
   recipe-maintainers:
     - bollwyvl
-
