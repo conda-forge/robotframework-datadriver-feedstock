@@ -4,6 +4,14 @@ schema_version: 1
 context:
   version: "1.12.0"
   python_check_max: "3.15"
+  robot_min: "7.1.1"
+  unlink_tests: |-
+    .DS_Store
+    .mypy_cache
+    TestCases/csv_reader_config/reader_by_path.robot
+    TestCases/Defaults/PICT
+    typing/.mypy_cache
+    TestCases/Pabot/many_tests_pict.robot
 
 recipe:
   name: robotframework-datadriver
@@ -32,7 +40,7 @@ outputs:
         - docutils
         - pygments
         - python >=${{ python_min }}
-        - robotframework >=7.1.1,<8
+        - robotframework >=${{ robot_min }},<8
     tests:
       - package_contents:
           strict: true
@@ -53,13 +61,23 @@ outputs:
   - package:
       name: robotframework-datadriver-with-xls
     build:
-      noarch: generic
+      noarch: python
+      script:
+        - |-
+          ${{ PYTHON }} -c "import shutil; from pathlib import Path; [
+            print(p, shutil.rmtree(p) if p.is_dir() else p.unlink() if p.exists() else 'missing (ok)')
+            for fn in ${{ unlink_tests | split }}
+            for p in [Path('atest') / fn]
+          ]"
     requirements:
+      host:
+        - python ${{ python_min }}.*
       run:
         - ${{ pin_subpackage("robotframework-datadriver", exact=True) }}
         - openpyxl
         - pandas
         - xlrd >=1.2.0
+        - python >=${{ python_min }}
     tests:
       - python:
           imports:
@@ -69,6 +87,19 @@ outputs:
           python_version:
             - ${{ python_min }}.*
             - ${{ python_check_max }}.*
+      - files:
+          source:
+            - atest/**
+        requirements:
+          run:
+            - python ${{ python_min }}.*
+            - robotframework ${{ robot_min }}.*
+            - robotframework-pabot
+            - pip
+        script:
+          - pip check
+          - cd atest
+          - python run_atest.py
     about:
       summary: A library for Data-Driven Testing. (with Excel support)
 
